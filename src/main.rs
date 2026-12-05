@@ -72,8 +72,13 @@ fn build_router(state: AppState) -> Router {
         .with_state(state)
 }
 
-async fn dashboard() -> Html<&'static str> {
-    Html(DASHBOARD_HTML)
+async fn dashboard(State(state): State<AppState>) -> Html<String> {
+    let initial = compute_report(&state.pool)
+        .await
+        .ok()
+        .and_then(|r| serde_json::to_string(&r).ok())
+        .unwrap_or_else(|| "null".to_owned());
+    Html(DASHBOARD_HTML.replace("__INITIAL_REPORT__", &initial))
 }
 
 async fn health() -> &'static str {

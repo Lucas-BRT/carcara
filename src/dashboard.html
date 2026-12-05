@@ -6,9 +6,10 @@
   <title>Carcara — Live Subscription Quota Observatory</title>
   <style>
     :root {
-      --bg: #0f131a;
-      --surface: #171d27;
-      --border: #263042;
+      --bg: #0e1219;
+      --surface: #161c26;
+      --surface-2: #1c2432;
+      --border: #263143;
       --text: #e6ecf5;
       --muted: #8a94a6;
       --accent: #7eaee0;
@@ -21,27 +22,67 @@
       font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
     }
-    main { max-width: 1120px; margin: 0 auto; padding: 2rem 1.25rem; }
-    header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
-    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
-    .sub { color: var(--muted); font-size: 0.9rem; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem 1rem; }
-    .card .label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
-    .card .val { font-size: 1.4rem; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 0.25rem; }
+    main { max-width: 1200px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+    header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem; }
+    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .tagline { color: var(--muted); font-size: 0.92rem; margin-top: 0.25rem; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 0.3rem 0.75rem; font-size: 0.8rem; color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+
+    .why {
+      background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+      border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 1.25rem; font-size: 0.92rem; color: var(--text);
+    }
+    .why strong { color: #fff; }
+    .why p { margin: 0.35rem 0 0; color: var(--muted); }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.85rem 1rem; }
+    .card .label { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .card .val { font-size: 1.4rem; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 0.2rem; }
+
+    .controls {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 0.75rem; margin-bottom: 0.75rem;
+    }
+    .seg-group { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; color: var(--muted); }
+    .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 2px; }
+    .seg button {
+      background: transparent; border: none; color: var(--muted); padding: 0.35rem 0.75rem;
+      border-radius: 4px; font-size: 0.82rem; font-weight: 500; cursor: pointer;
+    }
+    .seg button.active { background: var(--surface-2); color: var(--text); }
+
     .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
-    th, td { padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+    th, td { padding: 0.62rem 0.65rem; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
     th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
-    th { color: var(--muted); font-weight: 500; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    th { color: var(--muted); font-weight: 500; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
     tr:last-child td { border-bottom: none; }
-    .badge { display: inline-block; padding: 0.15rem 0.45rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+    tr.group-row td {
+      background: var(--surface-2); color: var(--accent); font-weight: 600;
+      font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .prov-tag { color: var(--muted); font-weight: 500; }
+    .badge { display: inline-block; padding: 0.14rem 0.45rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
     .badge.high { background: rgba(92,184,132,0.18); color: var(--ok); }
     .badge.medium, .badge.early { background: rgba(218,165,78,0.18); color: var(--warn); }
     .badge.low { background: rgba(138,148,166,0.18); color: var(--muted); }
-    footer { margin-top: 1.25rem; color: var(--muted); font-size: 0.8rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+
+    .guide { margin-top: 1.75rem; }
+    .guide h2 { font-size: 1rem; margin: 0 0 0.75rem; color: var(--text); }
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.75rem; }
+    .guide-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.85rem 1rem; }
+    .guide-item .term { font-weight: 600; font-size: 0.86rem; color: var(--accent); margin-bottom: 0.25rem; }
+    .guide-item p { margin: 0; font-size: 0.83rem; color: var(--muted); }
+
+    footer { margin-top: 1.75rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.8rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
     a { color: var(--accent); text-decoration: none; }
   </style>
 </head>
@@ -50,80 +91,181 @@
     <header>
       <div>
         <h1>Carcara</h1>
-        <div class="sub">Live empirical subscription-quota weights from opt-in <code>toly</code> clients (zero PII, zero hardcoded USD)</div>
+        <div class="tagline">Live subscription-quota observatory for <code>toly</code></div>
       </div>
-      <div class="sub" id="updated">Loading…</div>
+      <div class="status-pill"><span class="dot"></span><span id="updated">Live</span></div>
     </header>
+
+    <section class="why">
+      <strong>Why this page exists</strong>
+      <p>
+        AI coding subscriptions (Claude, Codex, Gemini/Agy, Copilot) don't tell you how much each token or cached prompt
+        drains your 5-hour or weekly quota — and API dollar prices don't match subscription limits. Carcara collects
+        anonymized numeric quota drops from opt-in <code>toly</code> users (zero prompts, paths, or account IDs) to
+        measure real quota consumption per model and help you compact context only when it actually saves quota.
+      </p>
+    </section>
 
     <section class="cards">
       <div class="card"><div class="label">Quota Samples</div><div class="val" id="total-samples">—</div></div>
       <div class="card"><div class="label">Total Turns</div><div class="val" id="total-turns">—</div></div>
       <div class="card"><div class="label">Tracked Models</div><div class="val" id="total-models">—</div></div>
+      <div class="card"><div class="label">Providers</div><div class="val" id="total-providers">—</div></div>
+    </section>
+
+    <section class="controls">
+      <div class="seg-group">
+        <span>Group by:</span>
+        <div class="seg" id="group-seg">
+          <button data-group="model" class="active">Model</button>
+          <button data-group="provider">Provider</button>
+        </div>
+      </div>
+      <div class="seg-group">
+        <span>Window:</span>
+        <div class="seg" id="win-seg">
+          <button data-win="5h" class="active">5h</button>
+          <button data-win="weekly">Weekly</button>
+          <button data-win="all">All</button>
+        </div>
+      </div>
     </section>
 
     <section class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Provider / Model</th>
-            <th>Window</th>
+            <th>Model</th>
+            <th>Win</th>
             <th>Samples</th>
             <th>Turns</th>
-            <th>%/Turn</th>
-            <th>Uncached %/1M</th>
-            <th>Cache Read %/1M</th>
-            <th>Output %/1M</th>
-            <th>Ratio (u:r:o)</th>
-            <th>MAE</th>
-            <th>Conf</th>
+            <th title="Average percentage of the quota window burned per turn">%/Turn</th>
+            <th title="Estimated % of quota burned per 1M uncached input tokens">Uncached</th>
+            <th title="Estimated % of quota burned per 1M cached input tokens">Cache Read</th>
+            <th title="Estimated % of quota burned per 1M output tokens">Output</th>
+            <th title="Relative weight of Uncached : Cache Read : Output">Ratio (u:r:o)</th>
+            <th title="Mean Absolute Error of the fitted formula against observed quota drops">Error</th>
+            <th title="Confidence based on sample count">Conf</th>
           </tr>
         </thead>
-        <tbody id="rows">
-          <tr><td colspan="11" style="text-align:center;color:var(--muted)">Loading report…</td></tr>
-        </tbody>
+        <tbody id="rows"></tbody>
       </table>
     </section>
 
+    <section class="guide">
+      <h2>How to read these metrics</h2>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <div class="term">%/Turn</div>
+          <p>Average percentage of your quota window used by a single turn. Lower means your session lasts longer.</p>
+        </div>
+        <div class="guide-item">
+          <div class="term">Uncached / Cache Read / Output (%/1M)</div>
+          <p>How much of a quota window 1 million tokens of each type consumes, fitted directly from real quota drops — no hardcoded dollar prices.</p>
+        </div>
+        <div class="guide-item">
+          <div class="term">Ratio (u : r : o)</div>
+          <p>Relative cost compared to uncached input (1). For example, <code>1 : 0.16 : 0.8</code> means cache reads cost 16% and output costs 80% of uncached input.</p>
+        </div>
+        <div class="guide-item">
+          <div class="term">Error (MAE) &amp; Confidence</div>
+          <p>Average gap between predicted and actual quota drop. Confidence grows from <code>low</code> (&lt;4) → <code>early</code> (4–9) → <code>medium</code> (10–24) → <code>high</code> (25+ samples).</p>
+        </div>
+      </div>
+    </section>
+
     <footer>
-      <div>API: <a href="/v1/report.json">/v1/report.json</a> · <a href="/v1/weights.json">/v1/weights.json</a></div>
-      <div>Auto-refreshes every 30s</div>
+      <div>JSON API: <a href="/v1/report.json">/v1/report.json</a> · <a href="/v1/weights.json">/v1/weights.json</a></div>
+      <div>Opt in via <code>toly config set telemetry-share on</code> · Auto-refreshes every 30s</div>
     </footer>
   </main>
 
   <script>
+    let latestData = __INITIAL_REPORT__;
+    let groupBy = 'model';
+    let windowFilter = '5h';
+
+    function renderRow(m, showProvider) {
+      const name = showProvider
+        ? `<span class="prov-tag">${m.provider}/</span><strong>${m.model}</strong>`
+        : `<strong>${m.model}</strong>`;
+      return `
+        <tr>
+          <td>${name}</td>
+          <td>${m.window_name}</td>
+          <td>${m.samples}</td>
+          <td>${m.total_turns.toLocaleString()}</td>
+          <td>${m.avg_quota_per_turn.toFixed(3)}%</td>
+          <td>${m.uncached_pct_per_mtok.toFixed(2)}%</td>
+          <td>${m.cache_read_pct_per_mtok.toFixed(2)}%</td>
+          <td>${m.output_pct_per_mtok.toFixed(2)}%</td>
+          <td>1 : ${m.cache_read_ratio.toFixed(2)} : ${m.output_ratio.toFixed(1)}</td>
+          <td>${m.mae_pct.toFixed(2)}%</td>
+          <td><span class="badge ${m.confidence}">${m.confidence}</span></td>
+        </tr>`;
+    }
+
+    function render() {
+      if (!latestData) return;
+      document.getElementById('updated').textContent = 'Updated ' + new Date(latestData.generated_at).toLocaleTimeString();
+      const filtered = latestData.models.filter(m => windowFilter === 'all' || m.window_name === windowFilter);
+      const providers = new Set(latestData.models.map(m => m.provider));
+      document.getElementById('total-samples').textContent = latestData.total_samples.toLocaleString();
+      document.getElementById('total-turns').textContent = latestData.total_turns.toLocaleString();
+      document.getElementById('total-models').textContent = filtered.length;
+      document.getElementById('total-providers').textContent = providers.size;
+
+      const tbody = document.getElementById('rows');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--muted)">No samples for this window yet.</td></tr>';
+        return;
+      }
+
+      if (groupBy === 'model') {
+        const sorted = [...filtered].sort((a, b) => b.samples - a.samples);
+        tbody.innerHTML = sorted.map(m => renderRow(m, true)).join('');
+      } else {
+        const groups = new Map();
+        for (const m of filtered) {
+          if (!groups.has(m.provider)) groups.set(m.provider, []);
+          groups.get(m.provider).push(m);
+        }
+        let html = '';
+        for (const [prov, list] of groups.entries()) {
+          const sumSamples = list.reduce((s, x) => s + x.samples, 0);
+          const sumTurns = list.reduce((s, x) => s + x.total_turns, 0);
+          html += `<tr class="group-row"><td colspan="2">${prov}</td><td>${sumSamples}</td><td>${sumTurns.toLocaleString()}</td><td colspan="7"></td></tr>`;
+          html += list.sort((a, b) => b.samples - a.samples).map(m => renderRow(m, false)).join('');
+        }
+        tbody.innerHTML = html;
+      }
+    }
+
+    document.querySelectorAll('#group-seg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        groupBy = btn.dataset.group;
+        document.querySelectorAll('#group-seg button').forEach(b => b.classList.toggle('active', b === btn));
+        render();
+      });
+    });
+    document.querySelectorAll('#win-seg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        windowFilter = btn.dataset.win;
+        document.querySelectorAll('#win-seg button').forEach(b => b.classList.toggle('active', b === btn));
+        render();
+      });
+    });
+
     async function refresh() {
       try {
         const res = await fetch('/v1/report.json');
-        const data = await res.json();
-        document.getElementById('updated').textContent = 'Updated ' + new Date(data.generated_at).toLocaleTimeString();
-        document.getElementById('total-samples').textContent = data.total_samples.toLocaleString();
-        document.getElementById('total-turns').textContent = data.total_turns.toLocaleString();
-        document.getElementById('total-models').textContent = data.models.length;
-        const tbody = document.getElementById('rows');
-        if (!data.models.length) {
-          tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--muted)">No samples collected yet.</td></tr>';
-          return;
-        }
-        tbody.innerHTML = data.models.map(m => `
-          <tr>
-            <td><strong>${m.provider}</strong>/${m.model}</td>
-            <td>${m.window_name}</td>
-            <td>${m.samples}</td>
-            <td>${m.total_turns.toLocaleString()}</td>
-            <td>${m.avg_quota_per_turn.toFixed(3)}%</td>
-            <td>${m.uncached_pct_per_mtok.toFixed(2)}%</td>
-            <td>${m.cache_read_pct_per_mtok.toFixed(2)}%</td>
-            <td>${m.output_pct_per_mtok.toFixed(2)}%</td>
-            <td>1 : ${m.cache_read_ratio.toFixed(2)} : ${m.output_ratio.toFixed(1)}</td>
-            <td>${m.mae_pct.toFixed(2)}%</td>
-            <td><span class="badge ${m.confidence}">${m.confidence}</span></td>
-          </tr>
-        `).join('');
+        latestData = await res.json();
+        render();
       } catch (err) {
-        document.getElementById('updated').textContent = 'Error loading report';
+        document.getElementById('updated').textContent = 'Offline';
       }
     }
-    refresh();
+    render();
     setInterval(refresh, 30000);
   </script>
 </body>
