@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carcara — Live Subscription Quota Observatory</title>
+  <style>
+    :root {
+      --bg: #0f131a;
+      --surface: #171d27;
+      --border: #263042;
+      --text: #e6ecf5;
+      --muted: #8a94a6;
+      --accent: #7eaee0;
+      --ok: #5cb884;
+      --warn: #daa54e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    main { max-width: 1120px; margin: 0 auto; padding: 2rem 1.25rem; }
+    header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.9rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem 1rem; }
+    .card .label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .card .val { font-size: 1.4rem; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 0.25rem; }
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+    th, td { padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+    th { color: var(--muted); font-weight: 500; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    tr:last-child td { border-bottom: none; }
+    .badge { display: inline-block; padding: 0.15rem 0.45rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+    .badge.high { background: rgba(92,184,132,0.18); color: var(--ok); }
+    .badge.medium, .badge.early { background: rgba(218,165,78,0.18); color: var(--warn); }
+    .badge.low { background: rgba(138,148,166,0.18); color: var(--muted); }
+    footer { margin-top: 1.25rem; color: var(--muted); font-size: 0.8rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+    a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Carcara</h1>
+        <div class="sub">Live empirical subscription-quota weights from opt-in <code>toly</code> clients (zero PII, zero hardcoded USD)</div>
+      </div>
+      <div class="sub" id="updated">Loading…</div>
+    </header>
+
+    <section class="cards">
+      <div class="card"><div class="label">Quota Samples</div><div class="val" id="total-samples">—</div></div>
+      <div class="card"><div class="label">Total Turns</div><div class="val" id="total-turns">—</div></div>
+      <div class="card"><div class="label">Tracked Models</div><div class="val" id="total-models">—</div></div>
+    </section>
+
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Provider / Model</th>
+            <th>Window</th>
+            <th>Samples</th>
+            <th>Turns</th>
+            <th>%/Turn</th>
+            <th>Uncached %/1M</th>
+            <th>Cache Read %/1M</th>
+            <th>Output %/1M</th>
+            <th>Ratio (u:r:o)</th>
+            <th>MAE</th>
+            <th>Conf</th>
+          </tr>
+        </thead>
+        <tbody id="rows">
+          <tr><td colspan="11" style="text-align:center;color:var(--muted)">Loading report…</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      <div>API: <a href="/v1/report.json">/v1/report.json</a> · <a href="/v1/weights.json">/v1/weights.json</a></div>
+      <div>Auto-refreshes every 30s</div>
+    </footer>
+  </main>
+
+  <script>
+    async function refresh() {
+      try {
+        const res = await fetch('/v1/report.json');
+        const data = await res.json();
+        document.getElementById('updated').textContent = 'Updated ' + new Date(data.generated_at).toLocaleTimeString();
+        document.getElementById('total-samples').textContent = data.total_samples.toLocaleString();
+        document.getElementById('total-turns').textContent = data.total_turns.toLocaleString();
+        document.getElementById('total-models').textContent = data.models.length;
+        const tbody = document.getElementById('rows');
+        if (!data.models.length) {
+          tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--muted)">No samples collected yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.models.map(m => `
+          <tr>
+            <td><strong>${m.provider}</strong>/${m.model}</td>
+            <td>${m.window_name}</td>
+            <td>${m.samples}</td>
+            <td>${m.total_turns.toLocaleString()}</td>
+            <td>${m.avg_quota_per_turn.toFixed(3)}%</td>
+            <td>${m.uncached_pct_per_mtok.toFixed(2)}%</td>
+            <td>${m.cache_read_pct_per_mtok.toFixed(2)}%</td>
+            <td>${m.output_pct_per_mtok.toFixed(2)}%</td>
+            <td>1 : ${m.cache_read_ratio.toFixed(2)} : ${m.output_ratio.toFixed(1)}</td>
+            <td>${m.mae_pct.toFixed(2)}%</td>
+            <td><span class="badge ${m.confidence}">${m.confidence}</span></td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        document.getElementById('updated').textContent = 'Error loading report';
+      }
+    }
+    refresh();
+    setInterval(refresh, 30000);
+  </script>
+</body>
+</html>
