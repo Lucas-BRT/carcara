@@ -58,6 +58,12 @@
       border-radius: 4px; font-size: 0.82rem; font-weight: 500; cursor: pointer;
     }
     .seg button.active { background: var(--surface-2); color: var(--text); }
+    .toggle { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; user-select: none; }
+    .toggle input { accent-color: var(--accent); cursor: pointer; }
+    .turn-cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.45rem; }
+    .bar-track { width: 48px; height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 3px; }
+    tr.low-row { opacity: 0.55; }
 
     .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
@@ -122,6 +128,10 @@
         </div>
       </div>
       <div class="seg-group">
+        <label class="toggle">
+          <input type="checkbox" id="hide-low" checked />
+          <span>Hide low-data (&lt;4)</span>
+        </label>
         <span>Window:</span>
         <div class="seg" id="win-seg">
           <button data-win="5h" class="active">5h</button>
@@ -184,18 +194,21 @@
     let latestData = __INITIAL_REPORT__;
     let groupBy = 'model';
     let windowFilter = '5h';
+    let hideLow = true;
 
-    function renderRow(m, showProvider) {
+    function renderRow(m, showProvider, maxTurnPct) {
       const name = showProvider
         ? `<span class="prov-tag">${m.provider}/</span><strong>${m.model}</strong>`
         : `<strong>${m.model}</strong>`;
+      const barPct = maxTurnPct > 0 ? Math.min(100, (m.avg_quota_per_turn / maxTurnPct) * 100) : 0;
+      const rowCls = m.confidence === 'low' ? ' class="low-row"' : '';
       return `
-        <tr>
+        <tr${rowCls}>
           <td>${name}</td>
           <td>${m.window_name}</td>
           <td>${m.samples}</td>
           <td>${m.total_turns.toLocaleString()}</td>
-          <td>${m.avg_quota_per_turn.toFixed(3)}%</td>
+          <td><span class="turn-cell"><span>${m.avg_quota_per_turn.toFixed(3)}%</span><span class="bar-track"><span class="bar-fill" style="width:${barPct.toFixed(0)}%"></span></span></span></td>
           <td>${m.uncached_pct_per_mtok.toFixed(2)}%</td>
           <td>${m.cache_read_pct_per_mtok.toFixed(2)}%</td>
           <td>${m.output_pct_per_mtok.toFixed(2)}%</td>
@@ -208,25 +221,32 @@
     function render() {
       if (!latestData) return;
       document.getElementById('updated').textContent = 'Updated ' + new Date(latestData.generated_at).toLocaleTimeString();
-      const filtered = latestData.models.filter(m => windowFilter === 'all' || m.window_name === windowFilter);
-      const providers = new Set(latestData.models.map(m => m.provider));
-      document.getElementById('total-samples').textContent = latestData.total_samples.toLocaleString();
-      document.getElementById('total-turns').textContent = latestData.total_turns.toLocaleString();
-      document.getElementById('total-models').textContent = filtered.length;
+      const byWin = latestData.models.filter(m => windowFilter === 'all' || m.window_name === windowFilter);
+      const filtered = hideLow ? byWin.filter(m => m.confidence !== 'low') : byWin;
+      const shown = filtered.length ? filtered : byWin;
+
+      const winSamples = shown.reduce((s, m) => s + m.samples, 0);
+      const winTurns = shown.reduce((s, m) => s + m.total_turns, 0);
+      const providers = new Set(shown.map(m => m.provider));
+      document.getElementById('total-samples').textContent = winSamples.toLocaleString();
+      document.getElementById('total-turns').textContent = winTurns.toLocaleString();
+      document.getElementById('total-models').textContent = shown.length;
       document.getElementById('total-providers').textContent = providers.size;
 
       const tbody = document.getElementById('rows');
-      if (!filtered.length) {
+      if (!shown.length) {
         tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--muted)">No samples for this window yet.</td></tr>';
         return;
       }
 
+      const maxTurnPct = Math.max(...shown.map(m => m.avg_quota_per_turn), 0.001);
+
       if (groupBy === 'model') {
-        const sorted = [...filtered].sort((a, b) => b.samples - a.samples);
-        tbody.innerHTML = sorted.map(m => renderRow(m, true)).join('');
+        const sorted = [...shown].sort((a, b) => b.samples - a.samples);
+        tbody.innerHTML = sorted.map(m => renderRow(m, true, maxTurnPct)).join('');
       } else {
         const groups = new Map();
-        for (const m of filtered) {
+        for (const m of shown) {
           if (!groups.has(m.provider)) groups.set(m.provider, []);
           groups.get(m.provider).push(m);
         }
@@ -235,11 +255,16 @@
           const sumSamples = list.reduce((s, x) => s + x.samples, 0);
           const sumTurns = list.reduce((s, x) => s + x.total_turns, 0);
           html += `<tr class="group-row"><td colspan="2">${prov}</td><td>${sumSamples}</td><td>${sumTurns.toLocaleString()}</td><td colspan="7"></td></tr>`;
-          html += list.sort((a, b) => b.samples - a.samples).map(m => renderRow(m, false)).join('');
+          html += list.sort((a, b) => b.samples - a.samples).map(m => renderRow(m, false, maxTurnPct)).join('');
         }
         tbody.innerHTML = html;
       }
     }
+
+    document.getElementById('hide-low').addEventListener('change', (e) => {
+      hideLow = e.target.checked;
+      render();
+    });
 
     document.querySelectorAll('#group-seg button').forEach(btn => {
       btn.addEventListener('click', () => {
