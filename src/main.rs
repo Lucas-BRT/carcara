@@ -10,7 +10,7 @@ use axum::{
 use chrono::Utc;
 use model::{
     FitRow, IngestBatch, IngestResponse, MAX_BATCH_SIZE, MIN_SAMPLES_FOR_WEIGHTS,
-    ModelWeightReport, PublicReport, confidence_label, fit_nnls_weights,
+    ModelWeightReport, PublicReport, confidence_label, fit_nnls_weights, normalize_window,
 };
 use sqlx::{Row, SqlitePool, sqlite::SqliteConnectOptions};
 use std::{collections::BTreeMap, env, net::SocketAddr, path::Path, str::FromStr};
@@ -125,7 +125,7 @@ async fn ingest_samples(
         .bind(sample.provider.trim().to_ascii_lowercase())
         .bind(sample.model.trim())
         .bind(sample.plan_kind.trim().to_ascii_lowercase())
-        .bind(sample.window_name.trim().to_ascii_lowercase())
+        .bind(normalize_window(&sample.window_name))
         .bind(sample.bucket.trim().to_ascii_lowercase())
         .bind(sample.quota_delta_pct)
         .bind(sample.uncached_input)

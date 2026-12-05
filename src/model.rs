@@ -56,6 +56,15 @@ fn default_true() -> bool {
     true
 }
 
+/// Canonicalizes provider window labels (e.g. Codex `300m` -> `5h`, `10080m` -> `weekly`).
+pub fn normalize_window(raw: &str) -> String {
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "300m" | "5h" | "5hr" | "5hours" => "5h".to_owned(),
+        "10080m" | "7d" | "week" | "weekly" => "weekly".to_owned(),
+        other => other.to_owned(),
+    }
+}
+
 impl QuotaSampleIn {
     pub fn validate(&self) -> Result<(), &'static str> {
         if self.provider.trim().is_empty() || self.provider.len() > 64 {
